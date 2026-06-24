@@ -1,103 +1,90 @@
 
 /* =========================================================
-   ORDEN DE TABLAS + JUGADORES DESTACADOS POR SERIE
-   1. Posiciones por serie
-   2. Tabla acumulativa de clubes
-   3. Ranking de mejores series
-   4. Jugadores destacados
+   JUGADOR DESTACADO · BLOQUE FIJO Y VISIBLE
 ========================================================= */
 (function(){
-  if(window.__RM_ORDER_TABLES_HIGHLIGHTS__) return;
-  window.__RM_ORDER_TABLES_HIGHLIGHTS__ = true;
+  if(window.__RM_PLAYER_HIGHLIGHT_VISIBLE_FIXED__) return;
+  window.__RM_PLAYER_HIGHLIGHT_VISIBLE_FIXED__ = true;
 
-  const SERIES_ORDER = [
+  const SERIES = [
     'Peques','Segunda Infantil','Primera Infantil','Juveniles',
     'Serie de Oro','Super Senior','Senior 35','Serie Damas',
     'Serie de Honor','Primera Adulta','Segunda Adulta','Serie Platino'
   ];
 
-  function esc(value){
-    return String(value ?? '').replace(/[&<>"']/g, char => ({
-      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-    }[char]));
-  }
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[char]));
 
-  function clean(value){
-    return String(value || '')
-      .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-      .replace(/^serie\s+/i,'')
-      .replace(/\b1ra?\b/ig,'primera')
-      .replace(/\b2da?\b/ig,'segunda')
-      .replace(/\s+/g,' ')
-      .trim()
-      .toLowerCase();
-  }
-
-  function canonicalSerie(value){
-    const raw = String(value || '').trim();
-    const key = clean(raw);
-    const match = SERIES_ORDER.find(serie => clean(serie) === key);
-    return match || raw || 'General';
-  }
-
-  function getPublicData(){
-    try {
+  function getDataSafe(){
+    try{
       if(typeof getData === 'function') return getData() || {};
-    } catch(e) {}
-    return {};
-  }
-
-  function playerHighlights(data){
-    const list = Array.isArray(data.playerHighlights) ? data.playerHighlights : [];
-    return list
-      .map(item => ({
-        serie: canonicalSerie(item.serie || item.series || ''),
-        name: item.name || item.nombre || '',
-        image: item.image || item.photo || item.foto || item.url || '',
-        tactica: item.tactica !== false,
-        garra: item.garra !== false,
-        liderazgo: item.liderazgo !== false,
-        updatedAt: item.updatedAt || item.fecha || ''
-      }))
-      .filter(item => item.serie || item.name);
-  }
-
-  function ensureHighlightsSection(){
-    let section = document.getElementById('playerHighlightsSection');
-    if(!section){
-      section = document.createElement('section');
-      section.id = 'playerHighlightsSection';
-      section.className = 'section rm-player-highlights-section';
+    }catch(e){}
+    try{
+      return JSON.parse(localStorage.getItem('cdrm_final_data_v5_funcional') || '{}');
+    }catch(e){
+      return {};
     }
+  }
+
+  function normalizeSerie(value){
+    const raw = String(value || '').trim();
+    const key = raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^serie\s+/i,'').toLowerCase();
+    return SERIES.find(serie => serie.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/^serie\s+/i,'').toLowerCase() === key) || raw || 'Por serie';
+  }
+
+  function getHighlights(){
+    const data = getDataSafe();
+    const list = Array.isArray(data.playerHighlights)
+      ? data.playerHighlights
+      : (Array.isArray(data.settings?.playerHighlights) ? data.settings.playerHighlights : []);
+
+    return list.map(item => ({
+      serie: normalizeSerie(item.serie || item.series || item.category || ''),
+      name: item.name || item.nombre || '',
+      image: item.image || item.photo || item.foto || item.url || '',
+      tactica: item.tactica !== false,
+      garra: item.garra !== false,
+      liderazgo: item.liderazgo !== false
+    })).filter(item => item.name || item.serie);
+  }
+
+  function ensureSection(){
+    let section = document.getElementById('playerHighlightsSection');
+    if(section) return section;
+
+    section = document.createElement('section');
+    section.id = 'playerHighlightsSection';
+    section.className = 'section rm-player-highlights-section';
+    const positions = document.getElementById('rmFecha8Standings') || document.getElementById('posiciones');
+    if(positions?.parentElement) positions.parentElement.insertBefore(section, positions);
+    else (document.querySelector('main') || document.body).appendChild(section);
     return section;
   }
 
-  function renderHighlights(){
-    const data = getPublicData();
-    const highlights = playerHighlights(data)
-      .sort((a,b) => {
-        const ai = SERIES_ORDER.indexOf(a.serie);
-        const bi = SERIES_ORDER.indexOf(b.serie);
-        return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
-      });
+  function renderPlayerHighlights(){
+    const section = ensureSection();
+    const highlights = getHighlights();
 
-    const section = ensureHighlightsSection();
+    section.hidden = false;
+    section.style.setProperty('display','block','important');
+    section.style.setProperty('visibility','visible','important');
+    section.style.setProperty('opacity','1','important');
 
     section.innerHTML =
       '<div class="section-head rm-highlight-head">' +
         '<div><h2>Jugador destacado del partido</h2><p>Reconocimiento por serie: táctica, garra y liderazgo.</p></div>' +
         '<span class="rm-highlight-label">RICARDO MÉNDEZ</span>' +
       '</div>' +
-      '<div class="rm-player-highlights-grid">' +
-      (highlights.length
-        ? highlights.map(item =>
+      '<div id="rmPlayerHighlightsGrid" class="rm-player-highlights-grid">' +
+        (highlights.length ? highlights.map(item =>
           '<article class="rm-player-highlight-card">' +
             (item.image
               ? '<img src="'+esc(item.image)+'" alt="'+esc(item.name || 'Jugador destacado')+'" loading="lazy">'
               : '<div class="rm-player-highlight-photo">RM</div>') +
             '<div class="rm-player-highlight-content">' +
               '<span class="rm-highlight-serie">'+esc(item.serie)+'</span>' +
-              '<h3>'+esc(item.name || 'Por definir')+'</h3>' +
+              '<h3>'+esc(item.name || 'Jugador por definir')+'</h3>' +
               '<div class="rm-highlight-badges">' +
                 (item.tactica ? '<span>♟ Táctica</span>' : '') +
                 (item.garra ? '<span>🔥 Garra</span>' : '') +
@@ -105,57 +92,32 @@
               '</div>' +
             '</div>' +
           '</article>'
-        ).join('')
-        : '<div class="rm-highlight-empty">Aún no hay jugadores destacados cargados. Agrégalos desde el Administrador.</div>') +
+        ).join('') :
+        '<article class="rm-player-highlight-card rm-player-default-card">' +
+          '<div class="rm-player-highlight-photo">RM</div>' +
+          '<div class="rm-player-highlight-content">' +
+            '<span class="rm-highlight-serie">POR SERIE</span>' +
+            '<h3>Jugador por definir</h3>' +
+            '<div class="rm-highlight-badges"><span>♟ Táctica</span><span>🔥 Garra</span><span>★ Liderazgo</span></div>' +
+          '</div>' +
+        '</article>') +
       '</div>';
 
-    return section;
-  }
-
-  function reorderSportsSections(){
-    const positions = document.getElementById('rmFecha8Standings') ||
-                      document.getElementById('posiciones');
-    const cumulative = document.getElementById('ranking');
-    const seriesRanking = document.getElementById('seriesRankingSection');
-    const highlights = renderHighlights();
-
-    if(!positions || !positions.parentElement) return;
-    const parent = positions.parentElement;
-
-    // Orden fijo solicitado:
-    // Posiciones por serie -> Acumulativa -> Ranking mejores series -> Jugadores destacados.
-    if(cumulative && cumulative.parentElement === parent){
-      positions.insertAdjacentElement('afterend', cumulative);
+    const positions = document.getElementById('rmFecha8Standings') || document.getElementById('posiciones');
+    if(positions?.parentElement && section.parentElement !== document.getElementById('rmSportsSequence')){
+      positions.parentElement.insertBefore(section, positions);
     }
-    if(seriesRanking && seriesRanking.parentElement === parent){
-      (cumulative || positions).insertAdjacentElement('afterend', seriesRanking);
-    }
-    const previous = seriesRanking || cumulative || positions;
-    previous.insertAdjacentElement('afterend', highlights);
-
-    [positions, cumulative, seriesRanking, highlights].filter(Boolean).forEach(node => {
-      node.hidden = false;
-      node.style.setProperty('display','block','important');
-      node.style.setProperty('visibility','visible','important');
-      node.style.setProperty('opacity','1','important');
-      node.style.setProperty('height','auto','important');
-      node.style.setProperty('max-height','none','important');
-    });
-  }
-
-  function boot(){
-    reorderSportsSections();
   }
 
   if(document.readyState === 'loading'){
     document.addEventListener('DOMContentLoaded', () => {
-      boot();
-      setTimeout(boot, 900);
+      renderPlayerHighlights();
+      setTimeout(renderPlayerHighlights, 1200);
     }, {once:true});
-  } else {
-    boot();
-    setTimeout(boot, 900);
+  }else{
+    renderPlayerHighlights();
+    setTimeout(renderPlayerHighlights, 1200);
   }
 
-  window.rmOrderSportsTablesAndHighlights = boot;
+  window.rmRenderPlayerHighlights = renderPlayerHighlights;
 })();

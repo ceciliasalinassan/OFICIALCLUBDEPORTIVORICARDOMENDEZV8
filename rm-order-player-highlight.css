@@ -138,3 +138,34 @@
     grid-template-columns:1fr !important;
   }
 }
+
+
+/* =========================================================
+   JUGADOR DESTACADO · VISIBILIDAD GARANTIZADA
+========================================================= */
+#playerHighlightsSection.rm-player-highlights-section{
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  height:auto !important;
+  min-height:116px !important;
+  max-height:none !important;
+  overflow:visible !important;
+  max-width:1180px !important;
+  margin:18px auto !important;
+}
+#playerHighlightsSection .rm-player-highlights-grid{
+  display:grid !important;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr)) !important;
+  gap:10px !important;
+}
+#playerHighlightsSection .rm-player-highlight-card{
+  display:grid !important;
+  grid-template-columns:64px 1fr !important;
+  align-items:center !important;
+  gap:10px !important;
+  min-height:88px !important;
+}
+#playerHighlightsSection .rm-player-default-card{
+  display:grid !important;
+}

@@ -2048,7 +2048,7 @@ p{font-size:13px!important;line-height:1.3!important}
 <link rel="stylesheet" href="rm-final-polish.css?v=estetica_anterior_perf_20260624">
 <link rel="stylesheet" href="rm-functional-fixes.css?v=funcional_20260624">
 <link rel="stylesheet" href="rm-restore-acumulada-ranking.css?v=acumulada_ranking_20260624">
-<link rel="stylesheet" href="rm-order-player-highlight.css?v=orden_destacados_20260624">
+<link rel="stylesheet" href="rm-order-player-highlight.css?v=jugador_visible_20260624">
 <link rel="stylesheet" href="rm-logo-bajo-botones.css?v=logo_botones_20260624">
 <link rel="stylesheet" href="rm-final-section-order.css?v=orden_bloque_fijo_20260624">
 </head>
@@ -2181,7 +2181,28 @@ p{font-size:13px!important;line-height:1.3!important}
 
   <section id="resultados" class="section"><div class="section-head"><h2>Últimos resultados</h2><p>Resumen deportivo del club.</p></div><div id="resultsGrid" class="cards-grid"></div></section>
   <section id="fixture" class="section"><div class="section-head"><h2>Fixture del club</h2><p>Imagen única por fecha.</p></div><div id="fixtureGrid" class="fixture-grid"></div></section>
-  <section id="posiciones" class="section"><div class="section-head"><h2>Tablas de posiciones - Fecha 7</h2><select id="serieSelect"></select></div><div class="table-wrap"><table><thead><tr><th>Pos</th><th>Equipo</th><th>J</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>PTS</th></tr></thead><tbody id="standingsRows"></tbody></table></div></section>
+  
+<section id="playerHighlightsSection" class="section rm-player-highlights-section">
+  <div class="section-head rm-highlight-head">
+    <div>
+      <h2>Jugador destacado del partido</h2>
+      <p>Reconocimiento por serie: táctica, garra y liderazgo.</p>
+    </div>
+    <span class="rm-highlight-label">RICARDO MÉNDEZ</span>
+  </div>
+  <div id="rmPlayerHighlightsGrid" class="rm-player-highlights-grid">
+    <article class="rm-player-highlight-card rm-player-default-card">
+      <div class="rm-player-highlight-photo">RM</div>
+      <div class="rm-player-highlight-content">
+        <span class="rm-highlight-serie">POR SERIE</span>
+        <h3>Jugador por definir</h3>
+        <div class="rm-highlight-badges"><span>♟ Táctica</span><span>🔥 Garra</span><span>★ Liderazgo</span></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="posiciones" class="section"><div class="section-head"><h2>Tablas de posiciones - Fecha 7</h2><select id="serieSelect"></select></div><div class="table-wrap"><table><thead><tr><th>Pos</th><th>Equipo</th><th>J</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>PTS</th></tr></thead><tbody id="standingsRows"></tbody></table></div></section>
   <section id="ranking" class="section"><div class="section-head"><h2>Tabla acumulada</h2><p>Puntos generales por club.</p></div><div class="table-wrap"><table><thead><tr><th>Pos</th><th>Equipo</th><th>J</th><th>PTS</th><th>DG</th></tr></thead><tbody id="cumulativeRows"></tbody></table></div></section>
   <section id="noticias" class="section"><div class="section-head"><h2>Noticias</h2><p>Información oficial.</p></div><div id="newsGrid" class="news-grid"></div></section>
   <section id="galeria" class="section"><div class="section-head"><h2>Fotos y videos</h2><p>Galería institucional.</p></div><div id="galleryGrid" class="gallery-grid"></div></section>
@@ -5037,8 +5058,8 @@ p{font-size:13px!important;line-height:1.3!important}
 <script src="rm-final-polish.js?v=estetica_anterior_perf_20260624"></script>
 <script src="rm-functional-fixes.js?v=funcional_20260624"></script>
 <script src="rm-restore-acumulada-ranking.js?v=acumulada_ranking_20260624"></script>
-<script src="rm-order-player-highlight.js?v=orden_destacados_20260624"></script>
+<script src="rm-order-player-highlight.js?v=jugador_visible_20260624"></script>
 <script src="rm-logo-bajo-botones.js?v=logo_botones_20260624"></script>
-<script src="rm-final-section-order.js?v=orden_bloque_fijo_20260624"></script>
+<script src="rm-final-section-order.js?v=orden_jugador_visible_20260624"></script>
 </body>
 </html>
