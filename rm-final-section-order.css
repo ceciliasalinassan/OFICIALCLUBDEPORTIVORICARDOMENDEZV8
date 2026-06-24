@@ -1,0 +1,25 @@
+
+/* =========================================================
+   ORDEN FINAL DE SECCIONES DEPORTIVAS
+========================================================= */
+#playerHighlightsSection,
+#rmFecha8Standings,
+#ranking,
+#seriesRankingSection,
+#memberSection,
+#sponsorsBottomSection {
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  height:auto !important;
+  max-height:none !important;
+}
+
+#playerHighlightsSection,
+#rmFecha8Standings,
+#ranking,
+#seriesRankingSection,
+#memberSection,
+#sponsorsBottomSection {
+  clear:both !important;
+}
